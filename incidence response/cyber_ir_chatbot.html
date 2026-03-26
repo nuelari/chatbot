@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> TTFF IRIS – TTFF Incident Response Intelligence System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── CSS VARIABLES ── */
+    :root {
+      --purple-50: #faf5ff;
+      --purple-100: #f3e8ff;
+      --purple-200: #e9d5ff;
+      --purple-300: #d8b4fe;
+      --purple-400: #c084fc;
+      --purple-500: #a855f7;
+      --purple-600: #a133ea;
+      --purple-700: #7e22ce;
+      --white: #ffffff;
+      --grey-50: #f8f8fa;
+      --grey-100: #f0eef5;
+      --grey-200: #e2dded;
+      --grey-400: #9e95b5;
+      --grey-600: #5c5478;
+      --grey-800: #2a4026;
+      --shadow-sm: 0 1px 3px rgba(88, 40, 180, .08);
+      --shadow-md: 0 4px 16px rgba(88, 40, 180, .12);
+      --shadow-lg: 0 8px 32px rgba(88, 40, 180, .16);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    /* ── RESET & BASE ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--purple-50);
+      color: var(--grey-800);
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--purple-300);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 28px 22px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.5px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--purple-300);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding-left: 50px;
+    }
+
+    .sidebar-section {
+      padding: 18px 22px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: var(--purple-300);
+      text-transform: uppercase;
+    }
+
+    .topic-list {
+      padding: 0 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .topic-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: rgba(255, 255, 255, .75);
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: background .15s, color .15s;
+      margin-bottom: 2px;
+    }
+
+    .topic-btn:hover {
+      background: rgba(255, 255, 255, .1);
+      color: var(--white);
+    }
+
+    .topic-btn .t-icon {
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px 22px;
+      border-top: 1px solid rgba(255, 255, 255, .12);
+      font-size: 11px;
+      color: var(--purple-300);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #4ade80;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* ── MAIN CHAT ── */
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    .chat-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--grey-200);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+
+    .chat-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .chat-subtitle {
+      font-size: 12px;
+      color: var(--grey-400);
+      margin-top: 1px;
+    }
+
+    .header-badge {
+      background: var(--purple-100);
+      color: var(--purple-700);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--purple-200);
+    }
+
+    /* ── MESSAGES ── */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: var(--purple-200);
+      border-radius: 4px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 82%;
+      animation: fadein .25s ease;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .msg.bot .msg-avatar {
+      background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
+      color: white;
+    }
+
+    .msg.user .msg-avatar {
+      background: var(--grey-100);
+    }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .msg.bot .msg-bubble {
+      background: var(--purple-50);
+      border: 1px solid var(--purple-200);
+      color: var(--grey-800);
+      border-top-left-radius: 4px;
+    }
+
+    .msg.user .msg-bubble {
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      color: white;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--grey-400);
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .msg.user .msg-time {
+      text-align: right;
+    }
+
+    .msg-meta {
+      flex: 1;
+    }
+
+    /* severity tags inside bot msgs */
+    .sev {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .sev.critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sev.high {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .sev.medium {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .sev.low {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sev.info {
+      background: var(--purple-100);
+      color: var(--purple-700);
+    }
+
+    /* suggestion chips */
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 28px 14px;
+    }
+
+    .chip {
+      background: var(--purple-50);
+      border: 1px solid var(--purple-200);
+      color: var(--purple-700);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .15s, border-color .15s;
+    }
+
+    .chip:hover {
+      background: var(--purple-100);
+      border-color: var(--purple-400);
+    }
+
+    /* ── INPUT ── */
+    .input-area {
+      padding: 16px 24px 20px;
+      background: var(--white);
+      border-top: 1px solid var(--grey-200);
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--grey-50);
+      border: 1.5px solid var(--grey-200);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      transition: border-color .2s;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--purple-400);
+      background: var(--white);
+    }
+
+    #user-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--grey-800);
+      resize: none;
+      min-height: 22px;
+      max-height: 120px;
+      line-height: 1.5;
+    }
+
+    #user-input::placeholder {
+      color: var(--grey-400);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: opacity .15s, transform .1s;
+    }
+
+    .send-btn:hover {
+      opacity: .88;
+    }
+
+    .send-btn:active {
+      transform: scale(.95);
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--grey-400);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* ── TYPING INDICATOR ── */
+    .typing .msg-bubble {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 16px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--purple-400);
+      animation: bounce .9s infinite;
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: .15s;
+    }
+
+    .dot:nth-child(3) {
+      animation-delay: .3s;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40% {
+        transform: translateY(-7px);
+      }
+    }
+
+    /* ── SCROLLBAR ── */
+    .topic-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .topic-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .2);
+      border-radius: 4px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">🛡️</div>
+          <span class="logo-text">IRIS</span>
+        </div>
+        <div class="logo-sub">Incident Response Intelligence System</div>
+      </div>
+
+      <div class="sidebar-section">Quick Topics</div>
+      <div class="topic-list" id="topic-list">
+        <!-- injected by JS -->
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> Offline Mode — 100+ Responses Loaded
+      </div>
+    </aside>
+
+    <!-- ══ CHAT ══ -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <div class="avatar">🤖</div>
+          <div>
+            <div class="chat-title">IRIS Chatbot</div>
+            <div class="chat-subtitle">Cybersecurity Incident Response Assistant</div>
+          </div>
+        </div>
+        <span class="header-badge">🔒 Secure Offline</span>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="suggestions" id="suggestions"></div>
+
+      <div class="input-area">
+        <div class="input-row">
+          <textarea id="user-input" rows="1"
+            placeholder="Describe an incident or ask a cybersecurity question…"></textarea>
+          <button class="send-btn" id="send-btn" title="Send">➤</button>
+        </div>
+        <div class="input-hint">Press Enter to send &nbsp;·&nbsp; Shift+Enter for new line</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ══════════════════════════════════════════════════════════════
+    //  IRIS — Offline Scripted Cybersecurity Incident Response Bot
+    //  All responses are local — no API calls needed.
+    // ══════════════════════════════════════════════════════════════
+
+    // ── 1. KNOWLEDGE BASE (100+ entries) ─────────────────────────
+    const KB = [
+      // ── RANSOMWARE ──
+      {
+        keys: ["ransomware", "files encrypted", "ransom note", "cannot open files", "decryption key", "locked files"],
+        sev: "critical",
+        text: `<strong>Ransomware Detected.</strong><br>
+    <strong>Immediate steps:</strong><br>
+    1. Isolate the infected machine from the network immediately (unplug cable / disable Wi-Fi).<br>
+    2. Do NOT pay the ransom — it does not guarantee file recovery.<br>
+    3. Identify and preserve the ransom note for forensic analysis.<br>
+    4. Check for shadow copies: <code>vssadmin list shadows</code><br>
+    5. Restore from the most recent clean backup.<br>
+    6. Report to law enforcement (FBI IC3, CISA).<br>
+    7. Engage a ransomware incident response firm if critical data is at risk.`},
+
+      {
+        keys: ["ransomware backup", "can i restore from backup", "restore encrypted files"],
+        sev: "high",
+        text: `<strong>Restoring from Backup After Ransomware</strong><br>
+    1. Verify the backup predates the infection (check timestamps).<br>
+    2. Ensure the backup itself is not encrypted — attackers often target backups first.<br>
+    3. Restore to a clean, freshly imaged machine — not the infected one.<br>
+    4. Scan restored files with updated AV/EDR before going back online.<br>
+    5. Follow the principle of least privilege when reconnecting systems.`},
+
+      // ── PHISHING ──
+      {
+        keys: ["phishing", "phishing email", "clicked phishing link", "suspicious email", "email scam", "fake email"],
+        sev: "high",
+        text: `<strong>Phishing Incident Response</strong><br>
+    1. Do NOT click any links or download attachments.<br>
+    2. Report the email to your security team immediately.<br>
+    3. If a link was clicked: isolate the device, change credentials from a clean device.<br>
+    4. Check for credential harvesting — reset all potentially exposed passwords.<br>
+    5. Enable MFA on all affected accounts.<br>
+    6. Run an EDR/AV scan on the device.<br>
+    7. Review mail gateway logs for similar messages sent to other users.`},
+
+      {
+        keys: ["spear phishing", "targeted phishing", "spearphishing"],
+        sev: "high",
+        text: `<strong>Spear Phishing Response</strong><br>
+    Spear phishing is targeted and personalized. Steps:<br>
+    1. Identify the target(s) and scope of the campaign.<br>
+    2. Analyze the email headers for spoofed domains.<br>
+    3. Check if credentials or sensitive files were exfiltrated.<br>
+    4. Look for lateral movement — attacker may already be inside.<br>
+    5. Block sending domain and IPs at the mail gateway.<br>
+    6. Brief all employees on the specific attack pattern observed.`},
+
+      // ── MALWARE ──
+      {
+        keys: ["malware", "virus", "trojan", "worm", "spyware", "adware", "malicious software", "infected"],
+        sev: "high",
+        text: `<strong>Malware Incident Response</strong><br>
+    1. Isolate the infected endpoint immediately.<br>
+    2. Run a full scan with an updated EDR/AV tool.<br>
+    3. Capture a memory image before rebooting (volatile evidence).<br>
+    4. Check startup entries, scheduled tasks, and registry run keys.<br>
+    5. Review network logs for C2 (command-and-control) communication.<br>
+    6. Remove the malware and patch the vulnerability it exploited.<br>
+    7. Reimage the machine if full removal cannot be confirmed.`},
+
+      {
+        keys: ["keylogger", "keystroke", "keyboard logger"],
+        sev: "critical",
+        text: `<strong>Keylogger Detected</strong><br>
+    1. Assume ALL credentials typed on the device are compromised.<br>
+    2. Immediately isolate the machine.<br>
+    3. Reset passwords for every account accessed from that device using a CLEAN device.<br>
+    4. Enable MFA everywhere possible.<br>
+    5. Check bank/financial accounts for unauthorized transactions.<br>
+    6. Remove keylogger via EDR tool or reimage the machine.<br>
+    7. Investigate the infection vector (email, download, USB).`},
+
+      {
+        keys: ["rootkit", "hidden malware", "kernel rootkit"],
+        sev: "critical",
+        text: `<strong>Rootkit Response</strong><br>
+    Rootkits operate at a deep system level and are extremely difficult to fully remove.<br>
+    1. Do not trust any OS-level tools on the infected machine — they may be compromised.<br>
+    2. Boot from a trusted live USB to scan (e.g., Kaspersky Rescue Disk).<br>
+    3. Reimage the machine — this is almost always the safest option.<br>
+    4. Check firmware/BIOS for UEFI rootkits (use vendor firmware integrity tools).<br>
+    5. Preserve a forensic disk image before wiping.`},
+
+      {
+        keys: ["botnet", "bot infection", "my computer is a bot", "zombie computer"],
+        sev: "high",
+        text: `<strong>Botnet Infection Response</strong><br>
+    1. Isolate the host immediately — it may be attacking others.<br>
+    2. Block the C2 server IPs/domains at the firewall and DNS level.<br>
+    3. Scan for the botnet agent (common families: Mirai, Emotet, TrickBot).<br>
+    4. Check for persistence mechanisms (cron jobs, registry, services).<br>
+    5. Notify upstream ISP if large volumes of traffic are being generated.<br>
+    6. Reimage if removal is uncertain.`},
+
+      // ── DATA BREACH ──
+      {
+        keys: ["data breach", "data leaked", "sensitive data exposed", "customer data stolen", "pii leaked", "personal data"],
+        sev: "critical",
+        text: `<strong>Data Breach Response</strong><br>
+    1. Activate your Incident Response Plan immediately.<br>
+    2. Identify what data was exposed, how much, and which individuals.<br>
+    3. Contain the breach — revoke access tokens, patch the vulnerability.<br>
+    4. Notify legal/compliance team — breach notification laws apply (GDPR, HIPAA, NDPR).<br>
+    5. Notify affected individuals within required timeframes.<br>
+    6. Notify relevant regulatory authorities.<br>
+    7. Preserve all logs and evidence for forensic investigation.<br>
+    8. Engage a breach response firm if scope is large.`},
+
+      {
+        keys: ["gdpr breach", "gdpr notification", "data protection breach"],
+        sev: "high",
+        text: `<strong>GDPR Data Breach Notification</strong><br>
+    Under GDPR, you must:<br>
+    1. Notify the supervisory authority within <strong>72 hours</strong> of becoming aware of the breach.<br>
+    2. Notify affected individuals "without undue delay" if high risk to their rights.<br>
+    3. Document the breach in your internal breach register regardless of whether notification is required.<br>
+    4. Include: nature of breach, categories/volume of data, likely consequences, and measures taken.`},
+
+      // ── DDOS ──
+      {
+        keys: ["ddos", "denial of service", "dos attack", "website down", "server overloaded", "traffic flood", "service unavailable"],
+        sev: "high",
+        text: `<strong>DDoS Attack Response</strong><br>
+    1. Confirm it is a DDoS — check traffic patterns vs normal baselines.<br>
+    2. Activate upstream DDoS mitigation (Cloudflare, AWS Shield, Akamai).<br>
+    3. Enable rate limiting and geo-blocking at the WAF/firewall.<br>
+    4. Identify attack type: volumetric, protocol, or application layer.<br>
+    5. Work with your ISP to apply upstream filtering (BGP blackholing).<br>
+    6. Keep stakeholders informed — provide ETAs for service restoration.<br>
+    7. Preserve NetFlow/PCAP samples for post-incident analysis.`},
+
+      // ── SQL INJECTION ──
+      {
+        keys: ["sql injection", "sqli", "database attack", "sql attack", "database compromised"],
+        sev: "critical",
+        text: `<strong>SQL Injection Attack Response</strong><br>
+    1. Take the affected application offline or place behind a WAF in block mode immediately.<br>
+    2. Identify which endpoints were attacked (review web server/app logs).<br>
+    3. Assess what data was accessed or exfiltrated from the database.<br>
+    4. Change all database credentials.<br>
+    5. Apply parameterized queries/prepared statements to all vulnerable code.<br>
+    6. Audit the entire codebase for similar vulnerabilities.<br>
+    7. Notify affected users if data was exposed.`},
+
+      // ── XSS ──
+      {
+        keys: ["xss", "cross site scripting", "script injection", "reflected xss", "stored xss"],
+        sev: "high",
+        text: `<strong>XSS Attack Response</strong><br>
+    1. Identify the vulnerable input field/parameter in your application.<br>
+    2. Remove any stored malicious scripts from the database.<br>
+    3. Implement input validation and output encoding across the app.<br>
+    4. Set a strong Content-Security-Policy (CSP) header.<br>
+    5. Invalidate user sessions that may have been hijacked.<br>
+    6. Run a DAST scan (OWASP ZAP, Burp Suite) to find other XSS vectors.<br>
+    7. Review for potential cookie theft and credential exposure.`},
+
+      // ── INSIDER THREAT ──
+      {
+        keys: ["insider threat", "employee stealing data", "rogue employee", "malicious insider", "internal threat"],
+        sev: "critical",
+        text: `<strong>Insider Threat Response</strong><br>
+    1. Involve HR and Legal before taking action — follow proper procedures.<br>
+    2. Preserve evidence without tipping off the suspect.<br>
+    3. Revoke the employee's access immediately upon HR/Legal approval.<br>
+    4. Review DLP (Data Loss Prevention) logs for data exfiltration.<br>
+    5. Check email, file access, USB usage, and cloud upload logs.<br>
+    6. Conduct a forensic investigation on their workstation.<br>
+    7. Follow your jurisdiction's employment law for further action.`},
+
+      // ── UNAUTHORIZED ACCESS ──
+      {
+        keys: ["unauthorized access", "account hacked", "account compromised", "someone logged in", "unknown login", "suspicious login"],
+        sev: "high",
+        text: `<strong>Unauthorized Account Access Response</strong><br>
+    1. Terminate all active sessions for the account immediately.<br>
+    2. Reset the account password from a trusted, clean device.<br>
+    3. Enable MFA if not already in place.<br>
+    4. Review audit logs: when, where, and what was accessed.<br>
+    5. Check for changes made: email forwarding rules, settings, exfiltrated files.<br>
+    6. Notify the account owner and relevant stakeholders.<br>
+    7. Determine the initial access vector (credential stuffing, phishing, brute force).`},
+
+      // ── BRUTE FORCE ──
+      {
+        keys: ["brute force", "password attack", "login attempts", "multiple failed logins", "credential stuffing"],
+        sev: "high",
+        text: `<strong>Brute Force / Credential Stuffing Response</strong><br>
+    1. Block the attacking IP(s) at the firewall or WAF.<br>
+    2. Implement account lockout policies (e.g., lock after 5 failed attempts).<br>
+    3. Enable CAPTCHA on login pages.<br>
+    4. Force password resets for all accounts targeted.<br>
+    5. Enable MFA organization-wide.<br>
+    6. Check for successful logins from the attacking IPs — those accounts are compromised.<br>
+    7. Monitor for resumed attacks from new IP ranges.`},
+
+      // ── MAN IN THE MIDDLE ──
+      {
+        keys: ["man in the middle", "mitm", "arp spoofing", "ssl stripping", "network interception", "traffic intercepted"],
+        sev: "critical",
+        text: `<strong>Man-in-the-Middle Attack Response</strong><br>
+    1. Force-terminate all active network sessions potentially affected.<br>
+    2. All credentials transmitted during the attack period must be changed immediately.<br>
+    3. Implement/enforce HSTS (HTTP Strict Transport Security).<br>
+    4. Enable certificate pinning for sensitive applications.<br>
+    5. Use static ARP entries or Dynamic ARP Inspection (DAI) to prevent ARP spoofing.<br>
+    6. Deploy network monitoring tools to detect future ARP/DNS spoofing.`},
+
+      // ── ZERO DAY ──
+      {
+        keys: ["zero day", "0day", "zero-day", "unpatched vulnerability", "unknown exploit"],
+        sev: "critical",
+        text: `<strong>Zero-Day Exploit Response</strong><br>
+    1. Apply any available vendor workarounds or mitigations immediately.<br>
+    2. Isolate affected systems if no patch/workaround exists.<br>
+    3. Increase logging and monitoring on vulnerable systems.<br>
+    4. Block known IOCs (Indicators of Compromise) at perimeter.<br>
+    5. Report to the vendor's security team (responsible disclosure).<br>
+    6. Report to CISA/national CERT if a critical infrastructure risk exists.<br>
+    7. Apply the official patch as soon as it is released.`},
+
+      // ── SOCIAL ENGINEERING ──
+      {
+        keys: ["social engineering", "pretexting", "vishing", "voice phishing", "impersonation", "fake helpdesk"],
+        sev: "high",
+        text: `<strong>Social Engineering Attack Response</strong><br>
+    1. Alert all staff about the specific tactic being used.<br>
+    2. If credentials were disclosed: reset immediately, enable MFA.<br>
+    3. If physical access was gained: review CCTV, conduct access audit.<br>
+    4. Verify caller/visitor identities via out-of-band confirmation (call back via known number).<br>
+    5. Update security awareness training to include this attack pattern.<br>
+    6. Review and tighten identity verification procedures for helpdesk.`},
+
+      // ── SUPPLY CHAIN ──
+      {
+        keys: ["supply chain attack", "third party compromise", "vendor breach", "software supply chain", "solarwinds type"],
+        sev: "critical",
+        text: `<strong>Supply Chain Attack Response</strong><br>
+    1. Identify all systems using the compromised vendor software/library.<br>
+    2. Isolate those systems immediately pending investigation.<br>
+    3. Check vendor advisories for specific IOCs and remediation steps.<br>
+    4. Audit network traffic from those systems for signs of C2 communication.<br>
+    5. Remove or replace the compromised component.<br>
+    6. Review all third-party vendor access and software inventory.<br>
+    7. Implement SBOM (Software Bill of Materials) tracking going forward.`},
+
+      // ── CLOUD SECURITY ──
+      {
+        keys: ["cloud breach", "cloud bucket exposed", "s3 bucket", "misconfigured cloud", "cloud storage exposed", "aws exposed"],
+        sev: "critical",
+        text: `<strong>Cloud Misconfiguration / Breach Response</strong><br>
+    1. Immediately restrict public access to the misconfigured resource (bucket, DB, etc.).<br>
+    2. Audit access logs: who accessed the exposed data and when.<br>
+    3. Determine scope of exposure — what data, for how long.<br>
+    4. Rotate all exposed credentials and API keys immediately.<br>
+    5. Enable CloudTrail (AWS), Cloud Audit Logs (GCP), or equivalent.<br>
+    6. Implement least-privilege IAM policies.<br>
+    7. Run a cloud security posture management (CSPM) scan.`},
+
+      // ── API SECURITY ──
+      {
+        keys: ["api breach", "api key exposed", "api attack", "broken api", "api abuse"],
+        sev: "high",
+        text: `<strong>API Security Incident Response</strong><br>
+    1. Revoke and rotate the compromised API key immediately.<br>
+    2. Review API access logs for unauthorized usage.<br>
+    3. Implement rate limiting and quotas on all API endpoints.<br>
+    4. Enforce authentication (OAuth 2.0, API keys with proper scoping).<br>
+    5. Validate and sanitize all API inputs.<br>
+    6. Enable anomaly detection on API usage patterns.<br>
+    7. Check OWASP API Security Top 10 for further hardening steps.`},
+
+      // ── NETWORK INTRUSION ──
+      {
+        keys: ["network intrusion", "intrusion detected", "unauthorized network access", "ips alert", "ids alert", "lateral movement"],
+        sev: "critical",
+        text: `<strong>Network Intrusion Response</strong><br>
+    1. Segment the network — isolate affected VLANs/subnets.<br>
+    2. Block attacker IPs and C2 domains at the firewall.<br>
+    3. Review IDS/IPS alerts to map the attacker's path (TTPs).<br>
+    4. Check for persistence mechanisms (new accounts, backdoors, scheduled tasks).<br>
+    5. Hunt for lateral movement using EDR telemetry and AD logs.<br>
+    6. Preserve all relevant logs before rebooting any systems.<br>
+    7. Conduct a full scope analysis before declaring containment.`},
+
+      // ── PRIVILEGE ESCALATION ──
+      {
+        keys: ["privilege escalation", "admin access gained", "escalated privileges", "root access", "sudo exploit"],
+        sev: "critical",
+        text: `<strong>Privilege Escalation Response</strong><br>
+    1. Immediately revoke the escalated access.<br>
+    2. Identify the vulnerability used (misconfigured sudo, SUID binary, unpatched kernel).<br>
+    3. Patch or mitigate the vulnerability immediately.<br>
+    4. Audit all actions taken with the elevated privileges.<br>
+    5. Review all accounts for unauthorized privilege changes.<br>
+    6. Enable just-in-time (JIT) privileged access management.<br>
+    7. Run PAM/AD audit to identify other potential escalation paths.`},
+
+      // ── PASSWORD / CREDENTIAL ──
+      {
+        keys: ["password breach", "stolen credentials", "credential leak", "dark web password", "password dump"],
+        sev: "high",
+        text: `<strong>Credential Compromise Response</strong><br>
+    1. Force-reset passwords for all compromised accounts immediately.<br>
+    2. Enable MFA organization-wide — especially for privileged accounts.<br>
+    3. Search breach databases (HaveIBeenPwned) to confirm exposure.<br>
+    4. Audit for password reuse across systems.<br>
+    5. Block logins from anomalous geolocations.<br>
+    6. Implement a password manager and enforce complexity policy.<br>
+    7. Alert affected users and advise them to change passwords on other sites if they reused them.`},
+
+      // ── PATCH MANAGEMENT ──
+      {
+        keys: ["unpatched system", "missing patch", "patch management", "vulnerability not patched", "cve"],
+        sev: "medium",
+        text: `<strong>Patch Management Response</strong><br>
+    1. Identify all systems affected by the CVE using a vulnerability scanner (Nessus, OpenVAS).<br>
+    2. Prioritize patching by CVSS score and exposure (internet-facing first).<br>
+    3. Apply patches in a staging environment before production where possible.<br>
+    4. Apply compensating controls while patches are pending (WAF rules, network segmentation).<br>
+    5. Verify patch application and rescan to confirm remediation.<br>
+    6. Track patch status in a centralized vulnerability management platform.`},
+
+      // ── PHISHING SIMULATION ──
+      {
+        keys: ["phishing simulation", "phishing test", "security awareness", "employee phishing test"],
+        sev: "info",
+        text: `<strong>Phishing Simulation Best Practices</strong><br>
+    1. Use a dedicated phishing simulation platform (KnowBe4, Proofpoint Security Awareness).<br>
+    2. Get written authorization from leadership before running the campaign.<br>
+    3. Vary lure types: credential harvesting, malicious attachment, pretexting.<br>
+    4. Immediately enroll clickers in targeted security training.<br>
+    5. Track metrics: click rate, report rate, repeat offenders.<br>
+    6. Never shame individuals — use it as a learning opportunity.<br>
+    7. Run simulations at least quarterly.`},
+
+      // ── ENDPOINT SECURITY ──
+      {
+        keys: ["endpoint compromise", "endpoint security", "edr alert", "antivirus alert", "malicious process"],
+        sev: "high",
+        text: `<strong>Endpoint Compromise Response</strong><br>
+    1. Use your EDR to isolate the endpoint with a single click.<br>
+    2. Review the process tree in the EDR for the initial execution chain.<br>
+    3. Check for persistence: registry, scheduled tasks, startup folder, services.<br>
+    4. Collect a forensic image before remediation.<br>
+    5. Identify the patient zero infection vector.<br>
+    6. Remediate — remove malicious files, reverse persistence, patch the vuln.<br>
+    7. Reimage if the system cannot be fully trusted.`},
+
+      // ── WIRELESS ──
+      {
+        keys: ["wifi attack", "wireless attack", "evil twin", "rogue access point", "wireless intrusion", "wpa crack"],
+        sev: "high",
+        text: `<strong>Wireless Network Attack Response</strong><br>
+    1. Use a wireless IDS to locate and shut down rogue/evil twin APs.<br>
+    2. Change the corporate Wi-Fi PSK immediately.<br>
+    3. Force re-authentication of all wireless clients.<br>
+    4. Migrate to WPA3 or WPA2-Enterprise with certificate authentication.<br>
+    5. Implement 802.1X and RADIUS for enterprise wireless access.<br>
+    6. Conduct a wireless survey to detect unauthorized APs.<br>
+    7. Segment guest Wi-Fi from the corporate network.`},
+
+      // ── FIREWALL ──
+      {
+        keys: ["firewall breach", "firewall bypass", "firewall misconfiguration", "open port", "port scan"],
+        sev: "high",
+        text: `<strong>Firewall Compromise / Misconfiguration Response</strong><br>
+    1. Immediately audit all firewall rules for unauthorized changes.<br>
+    2. Close any unauthorized open ports.<br>
+    3. Review firewall logs for traffic exploiting the misconfiguration.<br>
+    4. Change admin credentials for the firewall management console.<br>
+    5. Enable MFA on firewall management access.<br>
+    6. Implement a change management process for all firewall rule modifications.<br>
+    7. Run a penetration test to validate perimeter posture post-fix.`},
+
+      // ── INCIDENT RESPONSE PROCESS ──
+      {
+        keys: ["incident response plan", "how to respond", "ir process", "what to do first", "incident steps"],
+        sev: "info",
+        text: `<strong>Incident Response Process (NIST SP 800-61)</strong><br>
+    The six standard IR phases:<br>
+    1. <strong>Preparation</strong> — IR plan, team, tools, runbooks ready.<br>
+    2. <strong>Identification</strong> — Detect and confirm the incident.<br>
+    3. <strong>Containment</strong> — Stop the spread (short-term and long-term).<br>
+    4. <strong>Eradication</strong> — Remove the threat root cause.<br>
+    5. <strong>Recovery</strong> — Restore systems to normal operation safely.<br>
+    6. <strong>Lessons Learned</strong> — Post-incident review within 2 weeks.`},
+
+      // ── FORENSICS ──
+      {
+        keys: ["digital forensics", "forensic investigation", "collect evidence", "memory forensics", "disk image", "preserve logs"],
+        sev: "info",
+        text: `<strong>Digital Forensics — Evidence Collection</strong><br>
+    Follow the order of volatility (most volatile first):<br>
+    1. Capture RAM/memory dump (Volatility, WinPmem, FTK Imager).<br>
+    2. Capture network state (active connections, ARP table).<br>
+    3. Collect running process list and open files.<br>
+    4. Image the hard disk (use write-blockers).<br>
+    5. Collect system logs, event logs, and application logs.<br>
+    6. Document chain of custody meticulously.<br>
+    7. Hash all collected artifacts (SHA-256) to ensure integrity.`},
+
+      // ── THREAT HUNTING ──
+      {
+        keys: ["threat hunting", "hunting threats", "proactive detection", "hunting in network", "threat hunt"],
+        sev: "info",
+        text: `<strong>Threat Hunting Process</strong><br>
+    1. Define a hypothesis based on threat intelligence (e.g., "Is APT29 TTPs present?").<br>
+    2. Collect data: EDR telemetry, SIEM logs, NetFlow, DNS logs.<br>
+    3. Use the MITRE ATT&CK framework to map TTPs.<br>
+    4. Hunt using behavioral analytics and anomaly detection.<br>
+    5. Investigate findings — determine if benign or malicious.<br>
+    6. If malicious: escalate to IR. If benign: tune detection rules.<br>
+    7. Document findings and improve detection coverage.`},
+
+      // ── SIEM / LOGGING ──
+      {
+        keys: ["siem", "log management", "security logs", "splunk", "sentinel", "log monitoring"],
+        sev: "info",
+        text: `<strong>SIEM / Log Management Best Practices</strong><br>
+    1. Ensure all critical assets ship logs to the SIEM (servers, firewalls, endpoints, cloud).<br>
+    2. Set log retention to at least 90 days (1 year for compliance-heavy environments).<br>
+    3. Tune alert rules to reduce false positives — prioritize high-fidelity alerts.<br>
+    4. Correlate events: a single failed login is noise; 500 failed logins + 1 success is an alarm.<br>
+    5. Review and update use cases/detection rules quarterly.<br>
+    6. Run regular SIEM health checks to ensure no log gaps.`},
+
+      // ── VPN / REMOTE ACCESS ──
+      {
+        keys: ["vpn breach", "vpn attack", "remote access compromise", "rdp attack", "rdp exposed", "citrix vulnerability"],
+        sev: "high",
+        text: `<strong>VPN / Remote Access Compromise Response</strong><br>
+    1. Terminate all active VPN sessions immediately.<br>
+    2. Reset credentials for all VPN user accounts.<br>
+    3. Apply vendor patches — VPN zero-days are frequently exploited.<br>
+    4. Enable MFA on VPN authentication.<br>
+    5. Review VPN logs for unauthorized access and data transfer.<br>
+    6. Restrict RDP to internal networks only — never expose to internet directly.<br>
+    7. Implement a Zero Trust Network Access (ZTNA) architecture.`},
+
+      // ── ACTIVE DIRECTORY ──
+      {
+        keys: ["active directory attack", "ad compromise", "domain controller", "kerberoasting", "golden ticket", "pass the hash", "dcsync"],
+        sev: "critical",
+        text: `<strong>Active Directory Compromise Response</strong><br>
+    1. Isolate the affected domain controller from the network.<br>
+    2. Reset the krbtgt account password TWICE (invalidates all Kerberos tickets).<br>
+    3. Identify all accounts that may have been compromised.<br>
+    4. Look for new admin/privileged accounts created by the attacker.<br>
+    5. Check for persistence: GPO modifications, scheduled tasks, golden/silver tickets.<br>
+    6. Enable Protected Users Security Group for privileged accounts.<br>
+    7. Deploy Microsoft Defender for Identity or similar AD threat detection.`},
+
+      // ── WATERING HOLE ──
+      {
+        keys: ["watering hole", "drive by download", "malicious website", "browser exploit", "malvertising"],
+        sev: "high",
+        text: `<strong>Watering Hole / Drive-By Download Response</strong><br>
+    1. Identify the malicious website and block it at the DNS/proxy level.<br>
+    2. Identify all users who visited the site — they may be infected.<br>
+    3. Scan all potentially exposed endpoints immediately.<br>
+    4. Review browser exploit kit IOCs and block associated IPs.<br>
+    5. Keep browsers and plugins (Flash, Java, PDF readers) fully updated.<br>
+    6. Use browser isolation technology to prevent future drive-by infections.`},
+
+      // ── IOT SECURITY ──
+      {
+        keys: ["iot attack", "smart device hacked", "iot compromise", "connected device", "industrial iot", "scada attack"],
+        sev: "high",
+        text: `<strong>IoT / OT Device Compromise Response</strong><br>
+    1. Isolate the affected IoT device from the network.<br>
+    2. Change all default credentials — factory defaults are the #1 IoT risk.<br>
+    3. Apply firmware updates if available.<br>
+    4. Segment IoT devices to a dedicated VLAN with strict firewall rules.<br>
+    5. Disable unused services and ports on IoT devices.<br>
+    6. Monitor for anomalous outbound communication from IoT devices.<br>
+    7. Replace end-of-life devices that can no longer receive security updates.`},
+
+      // ── PHYSICAL SECURITY ──
+      {
+        keys: ["physical breach", "tailgating", "unauthorized physical access", "office break in", "server room access"],
+        sev: "high",
+        text: `<strong>Physical Security Breach Response</strong><br>
+    1. Secure the area — remove or detain the unauthorized individual if safe to do so.<br>
+    2. Alert security personnel and law enforcement if appropriate.<br>
+    3. Review CCTV footage to understand the scope of the breach.<br>
+    4. Audit access logs for the compromised area.<br>
+    5. Check if any equipment was tampered with, stolen, or had hardware keyloggers attached.<br>
+    6. Rekey access cards/codes if the breach involved access control systems.<br>
+    7. Brief staff on tailgating and physical security procedures.`},
+
+      // ── CRYPTOJACKING ──
+      {
+        keys: ["cryptojacking", "cryptomining", "unauthorized mining", "high cpu usage", "mining malware"],
+        sev: "medium",
+        text: `<strong>Cryptojacking Response</strong><br>
+    1. Identify the cryptomining process — look for unusual CPU/GPU spikes.<br>
+    2. Block cryptomining pool domains at the DNS/firewall level.<br>
+    3. Remove the mining malware/script.<br>
+    4. Investigate how it was delivered (web browser script, malicious download, cloud misconfiguration).<br>
+    5. For browser-based mining: add a CSP header and use browser extensions to block mining scripts.<br>
+    6. For cloud environments: audit for unauthorized compute instances.`},
+
+      // ── VULNERABILITY MANAGEMENT ──
+      {
+        keys: ["vulnerability scan", "vulnerability management", "pentest finding", "security assessment", "security audit"],
+        sev: "info",
+        text: `<strong>Vulnerability Management Process</strong><br>
+    1. Scan all assets regularly (weekly for critical, monthly for others).<br>
+    2. Prioritize by CVSS score + asset criticality + exposure.<br>
+    3. Set SLAs: Critical CVEs patched within 24h, High within 7 days, Medium within 30 days.<br>
+    4. Track remediation progress in a vulnerability management platform (Tenable, Qualys, Rapid7).<br>
+    5. Accept, mitigate, or transfer risk for vulnerabilities that cannot be immediately patched.<br>
+    6. Verify remediation by rescanning after patch application.`},
+
+      // ── ENCRYPTION ──
+      {
+        keys: ["encryption", "encrypt data", "data at rest", "data in transit", "tls", "ssl certificate"],
+        sev: "info",
+        text: `<strong>Encryption Best Practices</strong><br>
+    1. Use TLS 1.2 or higher for all data in transit — disable older SSL/TLS versions.<br>
+    2. Encrypt data at rest using AES-256 or equivalent.<br>
+    3. Manage encryption keys securely — use a dedicated KMS (Key Management Service).<br>
+    4. Never store plaintext passwords — use bcrypt, Argon2, or PBKDF2 with salting.<br>
+    5. Rotate encryption keys periodically and immediately after a suspected compromise.<br>
+    6. Implement certificate lifecycle management to prevent certificate expiry incidents.`},
+
+      // ── BUSINESS EMAIL COMPROMISE ──
+      {
+        keys: ["bec", "business email compromise", "ceo fraud", "wire transfer fraud", "invoice fraud", "email impersonation"],
+        sev: "critical",
+        text: `<strong>Business Email Compromise (BEC) Response</strong><br>
+    1. If a fraudulent wire transfer was initiated — contact your bank IMMEDIATELY to recall funds.<br>
+    2. Report to FBI IC3 (ic3.gov) and local law enforcement.<br>
+    3. Identify if the executive's email was actually compromised or just spoofed.<br>
+    4. If compromised: follow unauthorized access IR steps.<br>
+    5. Alert finance/accounting staff to the specific BEC tactic used.<br>
+    6. Implement a verbal confirmation callback policy for all wire transfers over a threshold.<br>
+    7. Enable DMARC, DKIM, and SPF on your email domain to prevent spoofing.`},
+
+      // ── DMARC / EMAIL SECURITY ──
+      {
+        keys: ["dmarc", "dkim", "spf", "email spoofing", "email security", "email authentication"],
+        sev: "info",
+        text: `<strong>Email Authentication (SPF/DKIM/DMARC)</strong><br>
+    1. <strong>SPF</strong>: Specifies which mail servers are authorized to send email for your domain.<br>
+    2. <strong>DKIM</strong>: Adds a cryptographic signature to outbound emails for verification.<br>
+    3. <strong>DMARC</strong>: Tells receiving servers what to do if SPF/DKIM checks fail (none/quarantine/reject).<br>
+    4. Start DMARC in <code>p=none</code> monitor mode, review reports, then move to <code>p=quarantine</code> then <code>p=reject</code>.<br>
+    5. Use a DMARC reporting tool (dmarcian, Postmark) to analyze aggregate reports.<br>
+    6. Enable BIMI (Brand Indicators for Message Identification) once DMARC is at reject.`},
+
+      // ── ZERO TRUST ──
+      {
+        keys: ["zero trust", "ztna", "zero trust architecture", "never trust always verify"],
+        sev: "info",
+        text: `<strong>Zero Trust Architecture</strong><br>
+    Core principles:<br>
+    1. <strong>Never trust, always verify</strong> — authenticate every request regardless of location.<br>
+    2. <strong>Least Privilege</strong> — users/systems get only the access they need.<br>
+    3. <strong>Micro-segmentation</strong> — limit lateral movement by segmenting the network.<br>
+    4. <strong>Continuous monitoring</strong> — log and inspect all traffic, even internal.<br>
+    5. <strong>Device trust</strong> — verify device health before granting access.<br>
+    Implementation tools: BeyondCorp, Cloudflare Access, Zscaler, Microsoft Entra ID.`},
+
+      // ── INCIDENT TRIAGE ──
+      {
+        keys: ["incident triage", "how do i triage", "severity level", "incident priority", "classify incident"],
+        sev: "info",
+        text: `<strong>Incident Triage & Severity Classification</strong><br>
+    <strong>Critical (P1)</strong>: Active breach, ransomware, data exfiltration in progress — respond within 15 minutes.<br>
+    <strong>High (P2)</strong>: Malware infection, unauthorized admin access — respond within 1 hour.<br>
+    <strong>Medium (P3)</strong>: Suspicious activity, policy violation — respond within 4 hours.<br>
+    <strong>Low (P4)</strong>: Security advisory, minor misconfiguration — respond within 24–48 hours.<br><br>
+    Always err on the side of escalating — downgrading is easier than missing a breach.`},
+
+      // ── MFA ──
+      {
+        keys: ["mfa", "multi factor authentication", "two factor", "2fa", "otp bypass", "mfa fatigue"],
+        sev: "info",
+        text: `<strong>MFA Best Practices & MFA Fatigue Response</strong><br>
+    1. Use phishing-resistant MFA: hardware security keys (FIDO2/WebAuthn) or passkeys.<br>
+    2. Avoid SMS-based OTP — it is vulnerable to SIM swapping.<br>
+    3. If MFA fatigue/push bombing is occurring: switch to number-matching or FIDO2 immediately.<br>
+    4. Alert the targeted user — they should not approve unexpected MFA prompts.<br>
+    5. Block the source IP generating excessive MFA push requests.<br>
+    6. Review authentication logs for any approvals during the fatigue attack.`},
+
+      // ── SIM SWAPPING ──
+      {
+        keys: ["sim swap", "sim swapping", "phone number hijack", "phone ported", "sim hijack"],
+        sev: "critical",
+        text: `<strong>SIM Swapping Attack Response</strong><br>
+    1. Contact your mobile carrier immediately to revert the SIM swap and lock your number.<br>
+    2. All SMS-based 2FA on the victim's phone number is now compromised — disable SMS OTP.<br>
+    3. Reset all accounts that used that phone number for 2FA.<br>
+    4. Switch all accounts to authenticator app or hardware key MFA.<br>
+    5. Contact banks, cryptocurrency exchanges, and email providers urgently.<br>
+    6. Set a SIM lock PIN with your carrier to prevent future swaps.`},
+
+      // ── IDENTITY AND ACCESS MANAGEMENT ──
+      {
+        keys: ["iam", "identity management", "access control", "access review", "permission audit", "over privileged"],
+        sev: "info",
+        text: `<strong>Identity & Access Management Best Practices</strong><br>
+    1. Conduct quarterly access reviews — revoke unused or excessive permissions.<br>
+    2. Apply the principle of least privilege universally.<br>
+    3. Use role-based access control (RBAC) rather than individual permissions.<br>
+    4. Automate offboarding — disable accounts within 24 hours of departure.<br>
+    5. Use a PAM (Privileged Access Management) solution for admin accounts.<br>
+    6. Implement just-in-time (JIT) access for privileged roles.`},
+
+      // ── BACKUP & RECOVERY ──
+      {
+        keys: ["backup", "disaster recovery", "recovery plan", "data recovery", "rto rpo", "3-2-1 backup"],
+        sev: "info",
+        text: `<strong>Backup & Disaster Recovery Best Practices</strong><br>
+    1. Follow the <strong>3-2-1 rule</strong>: 3 copies, 2 different media, 1 offsite.<br>
+    2. Test backups regularly — a backup you haven't tested is not a backup.<br>
+    3. Store at least one backup copy offline/air-gapped (ransomware-proof).<br>
+    4. Define RTO (Recovery Time Objective) and RPO (Recovery Point Objective) per system.<br>
+    5. Run a full DR test annually.<br>
+    6. Encrypt all backup data.`},
+
+      // ── COMPLIANCE ──
+      {
+        keys: ["compliance", "hipaa", "pci dss", "iso 27001", "soc 2", "nist", "regulatory"],
+        sev: "info",
+        text: `<strong>Compliance Frameworks Overview</strong><br>
+    - <strong>HIPAA</strong>: US healthcare data privacy and security requirements.<br>
+    - <strong>PCI DSS</strong>: Payment card data security standards.<br>
+    - <strong>ISO 27001</strong>: International ISMS standard — certification-based.<br>
+    - <strong>SOC 2</strong>: Service organization controls for cloud/SaaS providers.<br>
+    - <strong>NIST CSF</strong>: US cybersecurity framework — Identify, Protect, Detect, Respond, Recover.<br>
+    - <strong>NDPR</strong>: Nigeria Data Protection Regulation — Africa's GDPR equivalent.<br>
+    Map your controls to the relevant framework and conduct annual audits.`},
+
+      // ── PORT SCAN ──
+      {
+        keys: ["port scan", "network scan", "nmap", "reconnaissance", "scanning my network"],
+        sev: "medium",
+        text: `<strong>Port Scan / Reconnaissance Response</strong><br>
+    1. Identify the source IP(s) conducting the scan.<br>
+    2. Determine if the scan is internal (authorized) or external (threat).<br>
+    3. Block external scanning IPs at the firewall.<br>
+    4. Review what services/ports are exposed and close unnecessary ones.<br>
+    5. Implement honeypots to detect future reconnaissance activity.<br>
+    6. A port scan is often the precursor to an attack — increase monitoring.`},
+
+      // ── LOG ANALYSIS ──
+      {
+        keys: ["log analysis", "analyze logs", "log review", "event logs", "windows event log"],
+        sev: "info",
+        text: `<strong>Log Analysis for Incident Investigation</strong><br>
+    Key Windows Event IDs to investigate:<br>
+    - <strong>4625</strong>: Failed logon<br>
+    - <strong>4624</strong>: Successful logon<br>
+    - <strong>4648</strong>: Logon with explicit credentials<br>
+    - <strong>4720</strong>: Account created<br>
+    - <strong>4728/4732</strong>: Member added to privileged group<br>
+    - <strong>7045</strong>: New service installed<br>
+    - <strong>4698</strong>: Scheduled task created<br>
+    Use PowerShell <code>Get-WinEvent</code> or forward to SIEM for correlation.`},
+
+      // ── HONEYPOT ──
+      {
+        keys: ["honeypot", "honeytoken", "canary token", "deception technology"],
+        sev: "info",
+        text: `<strong>Honeypots & Deception Technology</strong><br>
+    1. Deploy honeypots in low-activity network segments — any traffic to them is suspicious.<br>
+    2. Use honeytokens: fake credentials, files, or API keys that alert when used.<br>
+    3. Canary tokens (canarytokens.org) are free and easy to deploy.<br>
+    4. Place decoy admin accounts in AD — alert on any login attempt.<br>
+    5. Honeypots detect lateral movement and insider threats effectively.<br>
+    6. Never use honeypots as your primary defense — use them to supplement monitoring.`},
+
+      // ── SECURE CODING ──
+      {
+        keys: ["secure coding", "secure development", "ssdlc", "owasp", "code review", "security testing"],
+        sev: "info",
+        text: `<strong>Secure Coding & SSDLC Best Practices</strong><br>
+    1. Train all developers in secure coding (OWASP Top 10, SANS CWE Top 25).<br>
+    2. Perform SAST (static analysis) on every code commit in CI/CD pipeline.<br>
+    3. Perform DAST (dynamic analysis) against staging environments.<br>
+    4. Conduct peer security code reviews for sensitive modules.<br>
+    5. Manage open-source dependencies and scan for known CVEs (Dependabot, Snyk).<br>
+    6. Follow a Secure SDLC: security requirements → threat modeling → secure design → testing → deployment.`},
+
+      // ── PASSWORD MANAGER ──
+      {
+        keys: ["password manager", "password storage", "keepass", "1password", "bitwarden"],
+        sev: "info",
+        text: `<strong>Password Manager Best Practices</strong><br>
+    1. Use a reputable password manager (Bitwarden, 1Password, KeePass for offline).<br>
+    2. Generate unique, long, random passwords for every account.<br>
+    3. Protect the master password with a strong passphrase + MFA.<br>
+    4. Regularly audit the vault — remove stale accounts.<br>
+    5. For enterprise: use a privileged access management (PAM) vault for service accounts.<br>
+    6. Never store passwords in browsers' built-in password manager on shared devices.`},
+
+      // ── DARK WEB ──
+      {
+        keys: ["dark web", "darkweb monitoring", "data on dark web", "found on dark web", "threat intelligence"],
+        sev: "high",
+        text: `<strong>Dark Web Exposure Response</strong><br>
+    1. Determine what data was found: credentials, PII, financial data, internal documents.<br>
+    2. If credentials: force-reset affected accounts, enable MFA.<br>
+    3. If PII: notify affected individuals and regulators per applicable law.<br>
+    4. Investigate the source of the leak — was it an internal breach or a third-party?<br>
+    5. Use threat intelligence services (Recorded Future, Flashpoint, SpyCloud) for ongoing dark web monitoring.<br>
+    6. File a report with law enforcement if trade secrets or classified data is exposed.`},
+
+      // ── MOBILE SECURITY ──
+      {
+        keys: ["mobile security", "phone hacked", "android malware", "ios attack", "mobile device", "mdm", "byod"],
+        sev: "high",
+        text: `<strong>Mobile Device Security Incident Response</strong><br>
+    1. Remotely wipe the device via MDM (Mobile Device Management) if sensitive data is at risk.<br>
+    2. Revoke corporate accounts and certificates on the device.<br>
+    3. Check for malicious apps — review recently installed applications.<br>
+    4. For Android: enable Google Play Protect and factory reset if compromised.<br>
+    5. For iOS: update to latest iOS, restore from a known-good backup.<br>
+    6. Enforce MDM policies: encryption, PIN, remote wipe, app allowlisting.`},
+
+      // ── THREAT INTELLIGENCE ──
+      {
+        keys: ["threat intelligence", "cti", "ioc", "indicators of compromise", "threat feed", "mitre attack"],
+        sev: "info",
+        text: `<strong>Threat Intelligence Integration</strong><br>
+    1. Subscribe to free feeds: CISA, AlienVault OTX, Abuse.ch, Emerging Threats.<br>
+    2. Use commercial TI platforms for enriched, curated intelligence (Recorded Future, CrowdStrike).<br>
+    3. Block IOCs (IPs, domains, hashes) at firewall, DNS sinkhole, and EDR.<br>
+    4. Map attacker TTPs to MITRE ATT&CK to understand the full kill chain.<br>
+    5. Share IOCs with your sector's ISAC (Information Sharing and Analysis Center).<br>
+    6. Implement a TIP (Threat Intelligence Platform) to manage and operationalize feeds.`},
+
+      // ── WASP/OWASP ──
+      {
+        keys: ["owasp top 10", "owasp", "web application security", "web vulnerabilities"],
+        sev: "info",
+        text: `<strong>OWASP Top 10 — 2021 Web Vulnerabilities</strong><br>
+    1. Broken Access Control<br>
+    2. Cryptographic Failures<br>
+    3. Injection (SQL, NoSQL, OS, LDAP)<br>
+    4. Insecure Design<br>
+    5. Security Misconfiguration<br>
+    6. Vulnerable and Outdated Components<br>
+    7. Identification and Authentication Failures<br>
+    8. Software and Data Integrity Failures<br>
+    9. Security Logging and Monitoring Failures<br>
+    10. Server-Side Request Forgery (SSRF)<br>
+    Use this list to prioritize your web application security testing.`},
+
+      // ── SSRF ──
+      {
+        keys: ["ssrf", "server side request forgery"],
+        sev: "high",
+        text: `<strong>SSRF (Server-Side Request Forgery) Response</strong><br>
+    1. Identify the vulnerable endpoint and take it offline or add WAF protection.<br>
+    2. Determine what internal resources were accessed (cloud metadata, internal APIs).<br>
+    3. Rotate any credentials that may have been exposed via cloud metadata endpoint.<br>
+    4. Implement allowlists for outbound server-side requests — deny by default.<br>
+    5. Disable HTTP redirects in server-side HTTP clients where possible.<br>
+    6. Use network segmentation to restrict server access to internal resources.`},
+
+      // ── FILE INCLUSION ──
+      {
+        keys: ["file inclusion", "lfi", "rfi", "local file inclusion", "remote file inclusion", "path traversal"],
+        sev: "high",
+        text: `<strong>File Inclusion / Path Traversal Response</strong><br>
+    1. Identify and sanitize the affected input parameter immediately.<br>
+    2. Take the vulnerable endpoint offline until patched.<br>
+    3. Check logs for exploited path traversal attempts (look for <code>../</code> sequences).<br>
+    4. Determine if sensitive files (passwd, config, private keys) were accessed.<br>
+    5. Implement strict allowlists for file paths — never use user input directly in file operations.<br>
+    6. Deploy a WAF rule to block common traversal patterns.`},
+
+      // ── COMMAND INJECTION ──
+      {
+        keys: ["command injection", "os injection", "shell injection", "code execution"],
+        sev: "critical",
+        text: `<strong>Command Injection Response</strong><br>
+    1. Immediately take the affected application offline.<br>
+    2. Review server logs to identify what commands were executed.<br>
+    3. Assume the server is fully compromised — begin forensic analysis.<br>
+    4. Check for backdoors, new user accounts, and exfiltration of data.<br>
+    5. Rebuild the affected server from a clean image.<br>
+    6. Fix the code: never pass user input to OS commands — use parameterized APIs or sandboxed execution.`},
+
+      // ── VULNERABILITY DISCLOSURE ──
+      {
+        keys: ["vulnerability disclosure", "responsible disclosure", "bug bounty", "security researcher", "reported vulnerability"],
+        sev: "info",
+        text: `<strong>Handling Vulnerability Disclosures</strong><br>
+    1. Acknowledge receipt of the report within 24 hours.<br>
+    2. Do not threaten or punish good-faith security researchers.<br>
+    3. Validate the vulnerability in an isolated environment.<br>
+    4. Assign a CVSS score and prioritize remediation.<br>
+    5. Keep the researcher updated on remediation progress.<br>
+    6. Disclose publicly after the patch is available (coordinate timing with researcher).<br>
+    7. Establish a VDP (Vulnerability Disclosure Policy) and publish it at /security.txt.`},
+
+      // ── DEVSECOPS ──
+      {
+        keys: ["devsecops", "ci cd security", "pipeline security", "shift left", "container security", "docker security"],
+        sev: "info",
+        text: `<strong>DevSecOps Best Practices</strong><br>
+    1. Integrate SAST tools into CI/CD pipelines (SonarQube, Checkmarx, Semgrep).<br>
+    2. Scan container images for vulnerabilities before deployment (Trivy, Snyk Container).<br>
+    3. Use infrastructure-as-code scanning (Checkov, tfsec for Terraform).<br>
+    4. Manage secrets via a secrets manager — never hardcode credentials in code.<br>
+    5. Enforce signed container images and use admission controllers (OPA/Gatekeeper).<br>
+    6. Run DAST against staging on every release.`},
+
+      // ── NETWORK SEGMENTATION ──
+      {
+        keys: ["network segmentation", "vlan", "microsegmentation", "flat network", "network isolation"],
+        sev: "info",
+        text: `<strong>Network Segmentation Best Practices</strong><br>
+    1. Divide the network into zones: DMZ, internal, production, management, IoT, guest.<br>
+    2. Apply firewall rules between all segments — default deny, explicit allow.<br>
+    3. Never run a flat network in a production environment.<br>
+    4. Implement micro-segmentation for east-west traffic control.<br>
+    5. Isolate sensitive systems (finance, HR, PII) in dedicated segments.<br>
+    6. Use VLANs, SDN, or cloud security groups to enforce boundaries.`},
+
+      // ── SECURITY AWARENESS ──
+      {
+        keys: ["security awareness", "security training", "employee training", "cybersecurity culture", "human firewall"],
+        sev: "info",
+        text: `<strong>Security Awareness Training Program</strong><br>
+    1. Conduct mandatory annual security awareness training for all staff.<br>
+    2. Run monthly phishing simulations with immediate remedial training for clickers.<br>
+    3. Tailor training to roles — executives, finance, IT, HR have different threat profiles.<br>
+    4. Cover key topics: phishing, social engineering, password hygiene, data handling, incident reporting.<br>
+    5. Use gamification and real-world examples to increase engagement.<br>
+    6. Measure effectiveness: phishing click rates should decline over time.`},
+
+      // ── CRYPTOGRAPHY ──
+      {
+        keys: ["cryptography", "hashing", "md5", "sha1", "weak encryption", "deprecated algorithm"],
+        sev: "medium",
+        text: `<strong>Weak Cryptography Remediation</strong><br>
+    1. Replace MD5 and SHA-1 — they are cryptographically broken.<br>
+    2. Use SHA-256 or SHA-3 for hashing.<br>
+    3. Use AES-256-GCM for symmetric encryption.<br>
+    4. Use RSA-2048+ or ECC P-256+ for asymmetric encryption.<br>
+    5. Disable SSL 2.0, SSL 3.0, TLS 1.0, TLS 1.1 — enforce TLS 1.2 minimum, TLS 1.3 preferred.<br>
+    6. Audit all cryptographic implementations in your codebase.`},
+
+      // ── APT ──
+      {
+        keys: ["apt", "advanced persistent threat", "nation state attack", "state sponsored", "targeted attack"],
+        sev: "critical",
+        text: `<strong>Advanced Persistent Threat (APT) Response</strong><br>
+    1. Do not alert the attacker prematurely — monitor while gathering intelligence.<br>
+    2. Engage a specialized threat intelligence / IR firm with APT experience.<br>
+    3. Map TTPs to MITRE ATT&CK — identify the specific threat actor group if possible.<br>
+    4. Focus on removing ALL persistence mechanisms — APTs plant multiple backdoors.<br>
+    5. Assume complete compromise of affected networks — rebuild from clean baselines.<br>
+    6. Report to your national CERT/CISA — nation-state attacks require government coordination.<br>
+    7. Review supply chain — APTs frequently pivot through partners.`},
+
+      // ── CLOUD IAM ──
+      {
+        keys: ["cloud iam", "aws iam", "cloud permissions", "cloud role", "over permissive cloud", "cloud access"],
+        sev: "high",
+        text: `<strong>Cloud IAM Hardening</strong><br>
+    1. Audit all IAM roles and policies — remove wildcard permissions (<code>*</code>).<br>
+    2. Apply least privilege: grant only the minimum permissions required.<br>
+    3. Delete unused IAM users, roles, and access keys immediately.<br>
+    4. Rotate access keys every 90 days — or use IAM roles instead of long-term keys.<br>
+    5. Enable CloudTrail / Cloud Audit Logs for all IAM activity.<br>
+    6. Use SCPs (Service Control Policies) in AWS Organizations to enforce guardrails.`},
+
+      // ── SECURITY OPERATIONS CENTER ──
+      {
+        keys: ["soc", "security operations center", "soc team", "soc analyst", "24/7 monitoring"],
+        sev: "info",
+        text: `<strong>Building / Improving a SOC</strong><br>
+    1. Define SOC scope: what assets are monitored, what is the response SLA?<br>
+    2. Establish a three-tier analyst model: L1 triage, L2 investigation, L3 threat hunting/IR.<br>
+    3. Build playbooks for your top 10 most frequent alert types.<br>
+    4. Implement SOAR (Security Orchestration, Automation, Response) to reduce analyst toil.<br>
+    5. Measure MTTD (Mean Time to Detect) and MTTR (Mean Time to Respond) monthly.<br>
+    6. Conduct purple team exercises to validate detection coverage.`},
+
+      // ── PENTEST ──
+      {
+        keys: ["penetration test", "pentest", "ethical hacking", "red team", "security testing"],
+        sev: "info",
+        text: `<strong>Penetration Testing Process</strong><br>
+    1. Define scope, rules of engagement, and get written authorization (critical!).<br>
+    2. Reconnaissance: gather OSINT, enumerate assets.<br>
+    3. Scanning: identify open ports, services, and vulnerabilities.<br>
+    4. Exploitation: attempt to validate vulnerabilities — do not cause real damage.<br>
+    5. Post-exploitation: demonstrate impact (lateral movement, data access).<br>
+    6. Reporting: detailed findings with CVSS scores and remediation recommendations.<br>
+    7. Retest after fixes are applied to verify remediation.`},
+
+      // ── HARDENING ──
+      {
+        keys: ["system hardening", "server hardening", "cis benchmark", "baseline security", "secure configuration"],
+        sev: "info",
+        text: `<strong>System Hardening Best Practices</strong><br>
+    1. Follow CIS Benchmarks for your OS, cloud platform, and applications.<br>
+    2. Disable unnecessary services, ports, and features.<br>
+    3. Remove default/guest accounts and rename default admin accounts.<br>
+    4. Enable host-based firewall on all endpoints.<br>
+    5. Enable full-disk encryption (BitLocker, FileVault).<br>
+    6. Apply principle of least function — systems do only what they're designed for.<br>
+    7. Automate hardening using Ansible, Chef, Puppet, or Terraform.`},
+
+      // ── GENERAL HELP ──
+      {
+        keys: ["help", "what can you do", "capabilities", "topics", "menu", "what do you know"],
+        sev: "info",
+        text: `<strong>IRIS — What I Can Help With</strong><br>
+    I'm your offline cybersecurity incident response assistant. Ask me about:<br>
+    🔴 <strong>Active Incidents</strong>: Ransomware, breaches, DDoS, intrusions<br>
+    🟠 <strong>Threats</strong>: Phishing, malware, APT, insider threats, BEC<br>
+    🟡 <strong>Attack Types</strong>: SQLi, XSS, SSRF, command injection<br>
+    🟢 <strong>Best Practices</strong>: MFA, encryption, zero trust, backups<br>
+    🔵 <strong>Frameworks</strong>: NIST, ISO 27001, MITRE ATT&CK, OWASP<br>
+    Try typing a problem description — I'll match it to the best response!`},
+
+      {
+        keys: ["hello", "hi", "hey", "good morning", "good afternoon", "start", "greetings"],
+        sev: "info",
+        text: `👋 <strong>Welcome to IRIS!</strong><br>
+    I'm the Incident Response Intelligence System — your offline cybersecurity assistant.<br>
+    Describe an incident, ask about a threat, or pick a topic from the sidebar.<br>
+    <em>Example: "We have a ransomware infection" or "What is phishing?"</em>`},
+    ];
+
+    // ── 2. SIDEBAR TOPICS ─────────────────────────────────────────
+    const TOPICS = [
+      { icon: "🔴", label: "Ransomware", query: "ransomware" },
+      { icon: "📧", label: "Phishing", query: "phishing email" },
+      { icon: "🦠", label: "Malware", query: "malware" },
+      { icon: "💾", label: "Data Breach", query: "data breach" },
+      { icon: "🌊", label: "DDoS Attack", query: "ddos" },
+      { icon: "💉", label: "SQL Injection", query: "sql injection" },
+      { icon: "📡", label: "Network Intrusion", query: "network intrusion" },
+      { icon: "👤", label: "Insider Threat", query: "insider threat" },
+      { icon: "🔑", label: "Unauthorized Access", query: "unauthorized access" },
+      { icon: "🤖", label: "Botnet", query: "botnet" },
+      { icon: "🏴", label: "APT Attack", query: "apt" },
+      { icon: "📱", label: "Mobile Security", query: "mobile security" },
+      { icon: "☁️", label: "Cloud Breach", query: "cloud breach" },
+      { icon: "🔒", label: "Encryption", query: "encryption" },
+      { icon: "📋", label: "IR Process", query: "incident response plan" },
+      { icon: "🕵️", label: "Digital Forensics", query: "digital forensics" },
+      { icon: "🎯", label: "Zero Trust", query: "zero trust" },
+      { icon: "📊", label: "SIEM & Logging", query: "siem" },
+      { icon: "🛡️", label: "Hardening", query: "system hardening" },
+      { icon: "⚖️", label: "Compliance", query: "compliance" },
+    ];
+
+    // ── 3. SUGGESTION CHIPS ───────────────────────────────────────
+    const SUGGESTIONS = [
+      "We have a ransomware infection",
+      "Suspicious login detected",
+      "Employee clicked phishing link",
+      "Database may be breached",
+      "DDoS attack in progress",
+      "What is zero trust?",
+    ];
+
+    // ── 4. MATCHING ENGINE ────────────────────────────────────────
+    function findResponse(input) {
+      const lower = input.toLowerCase();
+      let best = null, bestScore = 0;
+      for (const entry of KB) {
+        let score = 0;
+        for (const kw of entry.keys) {
+          if (lower.includes(kw)) score += kw.length; // longer match = better
+        }
+        if (score > bestScore) { bestScore = score; best = entry; }
+      }
+      if (best) return best;
+      // fallback
+      return {
+        sev: "info",
+        text: `I don't have a specific response for that query. Try rephrasing or choose a topic from the sidebar.<br>Common topics: ransomware, phishing, data breach, DDoS, malware, SQL injection, unauthorized access, forensics.`
+      };
+    }
+
+    // ── 5. UI HELPERS ─────────────────────────────────────────────
+    const msgContainer = document.getElementById("messages");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const suggestBox = document.getElementById("suggestions");
+    const topicList = document.getElementById("topic-list");
+
+    function getTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function appendMsg(role, html, sev) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+
+      const avatarEl = document.createElement("div");
+      avatarEl.className = "msg-avatar";
+      avatarEl.textContent = role === "bot" ? "🛡️" : "👤";
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+
+      if (role === "bot" && sev) {
+        const tag = document.createElement("div");
+        tag.className = `sev ${sev}`;
+        const labels = { critical: "⚠ Critical", high: "🔴 High", medium: "🟡 Medium", low: "🟢 Low", info: "ℹ Info" };
+        tag.textContent = labels[sev] || sev;
+        bubble.appendChild(tag);
+      }
+
+      const content = document.createElement("div");
+      content.innerHTML = html;
+      bubble.appendChild(content);
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      time.textContent = getTime();
+
+      meta.appendChild(bubble);
+      meta.appendChild(time);
+
+      div.appendChild(avatarEl);
+      div.appendChild(meta);
+
+      msgContainer.appendChild(div);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      const div = document.createElement("div");
+      div.className = "msg bot typing";
+      div.id = "typing-indicator";
+      div.innerHTML = `
+    <div class="msg-avatar">🛡️</div>
+    <div class="msg-meta">
+      <div class="msg-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>`;
+      msgContainer.appendChild(div);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function removeTyping() {
+      const el = document.getElementById("typing-indicator");
+      if (el) el.remove();
+    }
+
+    function sendMessage(text) {
+      text = text.trim();
+      if (!text) return;
+      userInput.value = "";
+      userInput.style.height = "22px";
+      suggestBox.innerHTML = "";
+
+      appendMsg("user", text);
+      showTyping();
+
+      setTimeout(() => {
+        removeTyping();
+        const resp = findResponse(text);
+        appendMsg("bot", resp.text, resp.sev);
+      }, 600 + Math.random() * 400);
+    }
+
+    // ── 6. WIRE UP EVENTS ─────────────────────────────────────────
+    sendBtn.addEventListener("click", () => sendMessage(userInput.value));
+
+    userInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(userInput.value);
+      }
+    });
+
+    // Auto-resize textarea
+    userInput.addEventListener("input", () => {
+      userInput.style.height = "22px";
+      userInput.style.height = Math.min(userInput.scrollHeight, 120) + "px";
+    });
+
+    // ── 7. BUILD SIDEBAR ──────────────────────────────────────────
+    TOPICS.forEach(t => {
+      const btn = document.createElement("button");
+      btn.className = "topic-btn";
+      btn.innerHTML = `<span class="t-icon">${t.icon}</span>${t.label}`;
+      btn.addEventListener("click", () => sendMessage(t.query));
+      topicList.appendChild(btn);
+    });
+
+    // ── 8. BUILD SUGGESTION CHIPS ─────────────────────────────────
+    function buildSuggestions() {
+      suggestBox.innerHTML = "";
+      SUGGESTIONS.forEach(s => {
+        const c = document.createElement("button");
+        c.className = "chip";
+        c.textContent = s;
+        c.addEventListener("click", () => sendMessage(s));
+        suggestBox.appendChild(c);
+      });
+    }
+
+    // ── 9. GREETING ON LOAD ───────────────────────────────────────
+    window.addEventListener("DOMContentLoaded", () => {
+      appendMsg("bot",
+        `👋 <strong>Welcome to IRIS!</strong><br>I'm your offline Cybersecurity Incident Response assistant with <strong>100+ scripted responses</strong>.<br>Describe a security incident, ask about a threat, or click a topic in the sidebar to get started.`,
+        "info"
+      );
+      buildSuggestions();
+    });
+  </script>
+</body>
+
+</html>
